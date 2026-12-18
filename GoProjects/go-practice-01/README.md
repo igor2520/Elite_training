@@ -102,3 +102,58 @@ go test ./... -v
  Учебный бэкенд   |          3
  Мобильный клиент |          1
 (2 rows)
+```
+
+
+## Практическая работа № 7: Работа с PostgreSQL через GORM (`cmd/task-db`)
+
+Консольное приложение для управления проектами и задачами в базе данных `tasks_lab` с использованием ORM GORM.
+
+### Требования
+* Go 1.23+
+* Запущенный контейнер PostgreSQL из ПР № 6 с применёнными скриптами `01_schema.sql` и `02_seed.sql`.
+
+### Настройка подключения и запуск
+
+Задайте переменную окружения `TASKS_DSN` с параметрами подключения (пример для локальной учебной базы без секретов):
+
+**PowerShell (Windows):**
+```powershell
+\$env:TASKS_DSN = 'host=127.0.0.1 port=55432 user=student password=local_training_only dbname=tasks_lab sslmode=disable'
+```
+
+**Bash (macOS/Linux):**
+```bash
+export TASKS_DSN='host=127.0.0.1 port=55432 user=student password=local_training_only dbname=tasks_lab sslmode=disable'
+```
+
+### Примеры команд
+
+```bash
+# Список проектов
+go run ./cmd/task-db projects
+
+# Все задачи (с подгрузкой названия проекта)
+go run ./cmd/task-db list
+
+# Задачи конкретного проекта
+go run ./cmd/task-db by-project 1
+
+# Получение задачи по ID
+go run ./cmd/task-db get 1
+
+# Создание новой задачи (projectID, название, приоритет 1–3)
+go run ./cmd/task-db create 1 "Изучить GORM" 2
+
+# Отметка задачи выполненной
+go run ./cmd/task-db complete 5
+
+# Удаление задачи
+go run ./cmd/task-db delete 5
+```
+
+### Проверка и тесты
+```bash
+go test ./cmd/task-db
+go vet ./cmd/task-db
+```
