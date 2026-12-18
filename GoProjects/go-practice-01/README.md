@@ -276,3 +276,40 @@ go run ./cmd/task-gin
 go test -v ./cmd/task-gin
 go vet ./cmd/task-gin
 ```
+
+
+
+## Практическая работа № 10: CRUD API на Gin, GORM и PostgreSQL (`cmd/task-api`)
+
+REST API для управления проектами и задачами с сохранением данных в PostgreSQL через ORM GORM.
+
+### Требования и запуск
+
+1. Запустите контейнер PostgreSQL из ПР № 6 (`docker compose up -d` из `sql/practice-06`).
+2. Задайте строку подключения `TASKS_DSN` (пример для локальной учебной БД без секретов) и запустите сервер из корня проекта:
+
+**PowerShell:**
+```powershell
+\$env:TASKS_DSN = 'host=127.0.0.1 port=55432 user=student password=local_training_only dbname=tasks_lab sslmode=disable'
+go run ./cmd/task-api
+```
+
+Сервер запустится по адресу `http://localhost:8080`. Все созданные и изменённые задачи сохраняются в PostgreSQL и остаются доступными после перезапуска сервера.
+
+### Таблица маршрутов
+
+| Метод | Путь | Описание | Коды ответа |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/health` | Проверка доступности HTTP-сервера | `200` |
+| `GET` | `/api/v1/projects` | Список всех проектов | `200`, `500` |
+| `GET` | `/api/v1/tasks` | Список всех задач (с фильтром `?project_id=...&status=...`) | `200`, `400`, `500` |
+| `GET` | `/api/v1/tasks/:id` | Получение задачи по ID с данными проекта | `200`, `400`, `404`, `500` |
+| `POST` | `/api/v1/tasks` | Создание задачи (в транзакции с проверкой проекта) | `201`, `400`, `404`, `409`, `500` |
+| `PUT` | `/api/v1/tasks/:id` | Полное обновление `title`, `status`, `priority` | `200`, `400`, `404`, `500` |
+| `DELETE` | `/api/v1/tasks/:id` | Удаление задачи по ID | `204`, `400`, `404`, `500` |
+
+### Проверка и тесты
+```bash
+go test -v ./cmd/task-api
+go vet ./cmd/task-api
+```
