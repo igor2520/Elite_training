@@ -157,3 +157,62 @@ go run ./cmd/task-db delete 5
 go test ./cmd/task-db
 go vet ./cmd/task-db
 ```
+
+
+## Практическая работа № 8: HTTP-сервер на стандартной библиотеке (`cmd/task-http`)
+
+HTTP-сервер для управления задачами в памяти на базе стандартного пакета `net/http` (Go 1.22+).
+
+### Запуск сервера
+
+Из корня проекта выполните:
+```bash
+go run ./cmd/task-http
+```
+Сервер запустится по адресу `http://localhost:8080`. При перезапуске сервера данные в памяти очищаются.
+
+### Примеры запросов и ответов
+
+**1. Проверка состояния (`GET /health`):**
+```bash
+curl -i http://localhost:8080/health
+```
+Ответ:
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+
+{"status":"ok"}
+```
+
+**2. Создание задачи (`POST /tasks`):**
+```bash
+curl -i -X POST http://localhost:8080/tasks \
+  -H "Content-Type: application/json" \
+  -d '{"title":"Study HTTP","priority":2}'
+```
+Ответ:
+```http
+HTTP/1.1 201 Created
+Content-Type: application/json; charset=utf-8
+
+{"id":1,"title":"Study HTTP","status":"new","priority":2}
+```
+
+**3. Получение списка задач (`GET /tasks`):**
+```bash
+curl -i http://localhost:8080/tasks
+```
+Ответ:
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+
+[{"id":1,"title":"Study HTTP","status":"new","priority":2}]
+```
+
+### Тестирование и проверки
+```bash
+go test -v ./internal/httpdemo
+go vet ./internal/httpdemo
+```
